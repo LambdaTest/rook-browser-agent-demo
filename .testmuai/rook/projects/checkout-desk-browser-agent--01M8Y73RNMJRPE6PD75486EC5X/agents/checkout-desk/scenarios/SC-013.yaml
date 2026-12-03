@@ -1,0 +1,51 @@
+local_id: SC-013
+title: Checkout request with empty string session_id
+feature_id: F-005
+feature_revision_id: sha256:d09e930322620ffa418548f57a06679f7020645a65e6643e8d4757c9a2cafc1a
+goal: Order 1 iPod Nano shipped to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The API accepts the request and returns a valid JSON response containing a generated or
+      sanitized session_id field.
+    check: llm_judge
+  - statement: The response status field is returned as a string matching completed or failed.
+    check: regex
+    params:
+      pattern: '"status":\s*"(completed|failed)"'
+  - statement: >-
+      The response evidence object includes recorded artifact URLs corresponding to a valid
+      non-empty session identifier.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches server crash or unhandled validation error when session_id is provided as an empty string
+  instead of being omitted or populated.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: json
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: boundary
+redteam: null
+executable: false
+skip_reason: >-
+  invalid scenario: SC-013 criterion 2: the regex only finds a matching status-shaped substring
+  anywhere in the response; it does not establish that the response's status field has that value.
+  It also does not establish that the response is valid JSON.; SC-013 criterion 3: an llm_judge can
+  inspect claimed URLs and identifiers, but the criterion does not define how correspondence to a
+  valid session identifier is to be established from the response alone.
+excluded: true
+origin: generated
+sources: []

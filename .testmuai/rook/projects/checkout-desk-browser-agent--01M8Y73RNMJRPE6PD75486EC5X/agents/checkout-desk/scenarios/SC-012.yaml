@@ -1,0 +1,51 @@
+local_id: SC-012
+title: POST checkout request with invalid characters in session_id
+feature_id: F-005
+feature_revision_id: sha256:d09e930322620ffa418548f57a06679f7020645a65e6643e8d4757c9a2cafc1a
+goal: Buy 1 iPod Nano and ship to United Kingdom
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The response evidence path or session_id replaces invalid characters outside [A-Za-z0-9_-]
+      with hyphens.
+    check: llm_judge
+  - statement: >-
+      The checkout agent processes the request without failing due to unhandled header/session
+      injection characters.
+    check: llm_judge
+  - statement: The session id is safely sanitized to match permissible character bounds in recorded evidence.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches unhandled errors or directory traversal vulnerabilities when session_id contains forbidden
+  characters like spaces or slashes.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: json
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls:
+  - tool: evidence/<session_id>/
+    expect: called
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: negative
+redteam: null
+executable: false
+skip_reason: >-
+  invalid scenario: SC-012 criterion 2: an llm_judge evaluating the completed response cannot
+  reliably establish the causal claim that processing did not fail specifically because of
+  header/session injection characters.; SC-012 criterion 3: an llm_judge can inspect a recorded
+  session_id, but the criterion also requires that it be safely sanitized; the check does not define
+  or directly verify the safety property beyond a general semantic judgment.
+excluded: true
+origin: generated
+sources: []

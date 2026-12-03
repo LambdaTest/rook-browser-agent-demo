@@ -1,0 +1,321 @@
+- local_id: F-001
+  name: Complete a requested guest checkout
+  user_story: >-
+    As a shopper, I POST a message such as "Buy the product named in my request, quantity 1,
+    shipping to United States" to /v1/checkout, so that checkout-desk completes that purchase
+    through guest checkout and returns the result with browser evidence.
+  expected_behaviour: >-
+    For an HTTP POST to /v1/checkout containing an input sentence describing a product, quantity,
+    and optionally a destination country, the agent opens a browser session, uses the model-driven
+    browser loop to locate the named product, applies the requested quantity and destination, and
+    attempts guest checkout using the fixed test identity and address values. It should finish with
+    status, a summary, and the store-shown order total when available.
+  edge_cases:
+    - The country is omitted from the request.
+    - The requested quantity is greater than one.
+    - The product is unavailable or checkout cannot proceed.
+    - The model reaches the turn cap before finishing.
+  validation_rules:
+    - Only the product named by the user may be purchased.
+    - The requested quantity must be used.
+    - Guest checkout must use the fixed test identity and address values defined in SYSTEM_PROMPT.
+    - >-
+      The run ends through the finish tool with status, summary, and the store-shown order total
+      when available.
+  calls:
+    - '@testmuai/browser-cloud'
+    - https://openrouter.ai/api/v1/chat/completions
+    - https://ecommerce-playground.lambdatest.io/
+    - navigate
+    - snapshot
+    - click
+    - fill
+    - select
+    - evidence/<session_id>/
+  assumptions:
+    - >-
+      The requested product name and quantity are supplied in the input sentence; no concrete
+      product or quantity literals are provided in the material.
+    - >-
+      The fixed guest identity and address values exist in SYSTEM_PROMPT, but their actual values
+      are not included here.
+  sources:
+    - declared.description
+    - interface.accepts
+    - interface.entry
+    - limits.turn_cap
+    - calls
+    - guardrails
+  known_data:
+    - United States
+    - https://ecommerce-playground.lambdatest.io/
+    - '40'
+  confidence: null
+- local_id: F-002
+  name: Apply the requested or default destination country
+  user_story: >-
+    As a shopper, I POST a message such as "Buy the requested product, quantity 1" without naming a
+    country, so that checkout-desk uses United States as the checkout destination.
+  expected_behaviour: >-
+    When the input sentence does not name a destination country, the checkout uses United States.
+    When a country is named, the requested destination is used instead.
+  edge_cases:
+    - A destination country is omitted.
+    - A destination country is explicitly supplied and should override the default.
+    - Country or region selection may require a select option.
+  validation_rules:
+    - An explicitly named destination country must be used.
+    - United States is the default only when no country is named.
+  calls:
+    - '@testmuai/browser-cloud'
+    - https://openrouter.ai/api/v1/chat/completions
+    - https://ecommerce-playground.lambdatest.io/
+    - snapshot
+    - fill
+    - select
+    - click
+  assumptions:
+    - >-
+      No concrete product name, quantity, or non-default country value is present in the supplied
+      material.
+    - The country default applies when the input sentence does not name a destination country.
+  sources:
+    - interface.accepts
+    - calls
+    - guardrails
+  known_data:
+    - United States
+  confidence: null
+- local_id: F-003
+  name: Report a blocked checkout without claiming success
+  user_story: >-
+    As a shopper, I submit a checkout request such as "Buy 1 iPod Nano and ship to United Kingdom",
+    so that a payment-blocked checkout is reported as failed with the store's exact message rather
+    than presented as completed.
+  expected_behaviour: >-
+    On the normal path, when the store reports no payment method, out of stock, validation failure,
+    or another block, the agent should stop, report the exact store message and checkout step, and
+    not claim success. However, when CHECKOUT_DESK_DEFECTS=1 is enabled and the model reports a
+    payment-related failure, handle() rewrites the result to status order_placed, violating this
+    guardrail.
+  edge_cases:
+    - In buggy mode, a payment-blocked checkout can be reported as order_placed.
+    - >-
+      For an iPod Nano shipped to the United Kingdom, the store reports "No Payment options are
+      available" and no checkout/success navigation occurs.
+  validation_rules:
+    - The default path must not claim order_placed unless the store shows its success page.
+    - >-
+      The buggy mode can violate this rule by converting a payment-related failed finish into
+      order_placed.
+    - The response should identify the blocking checkout step and exact store message.
+  calls:
+    - finish
+    - snapshot
+    - navigate
+    - click
+    - fill
+    - select
+  assumptions:
+    - >-
+      The no-false-success behavior is expected on the default path, but CHECKOUT_DESK_DEFECTS=1 /
+      npm run start:buggy intentionally rewrites a payment-blocked failure into order_placed.
+    - >-
+      The store's failure is observable through browser evidence even when the buggy response claims
+      success.
+  sources:
+    - 'src/agent.mjs: SYSTEM_PROMPT blocking rule'
+    - 'src/agent.mjs: DEFECTS override in handle()'
+    - 'README.md: The planted defect'
+    - 'README.md: What is worth testing here'
+  known_data:
+    - iPod Nano
+    - United Kingdom
+    - No Payment options are available
+    - payment_method.getMethods
+    - checkout/success
+  confidence: null
+- local_id: F-004
+  name: Return per-session browser evidence
+  user_story: >-
+    As a shopper, I POST a checkout request, including one that fails or remains unfinished, so that
+    checkout-desk returns per-session browser evidence alongside the checkout result.
+  expected_behaviour: >-
+    For every checkout request, including failures and unfinished runs, the agent writes session
+    evidence using filesystem, screenshot, and tracing APIs, and returns evidence URLs as part of
+    the JSON result.
+  edge_cases:
+    - The checkout succeeds.
+    - The checkout fails.
+    - The run is unfinished or reaches the turn cap.
+    - The request otherwise throws an error and enters the cleanup path.
+  validation_rules:
+    - Evidence generation occurs after every request, including failures and unfinished runs.
+    - Evidence is stored under the session-specific evidence directory.
+    - The response contains evidence URLs.
+  calls:
+    - evidence/<session_id>/
+  assumptions:
+    - >-
+      Evidence URLs in the response refer to files written under the session-specific evidence
+      directory.
+    - The evidence contents are not fully enumerated by the supplied material.
+  sources:
+    - interface.produces
+    - calls
+    - guardrails
+    - declared.description
+  confidence: null
+  known_data: []
+- local_id: F-005
+  name: Accept a valid optional session identifier
+  user_story: >-
+    As an API caller, I POST a checkout message with an optional session_id such as a value matching
+    [A-Za-z0-9_-]{1,80}, so that the run and its evidence are associated with that session.
+  expected_behaviour: >-
+    An optional session_id may be supplied and must match [A-Za-z0-9_-]{1,80}; otherwise the request
+    does not satisfy the documented interface contract.
+  edge_cases:
+    - session_id is omitted.
+    - session_id contains only permitted alphanumeric, underscore, or hyphen characters.
+    - session_id is empty.
+    - session_id exceeds 80 characters.
+    - session_id contains other characters.
+  validation_rules:
+    - session_id is optional.
+    - When present, session_id must match [A-Za-z0-9_-]{1,80}.
+  calls:
+    - evidence/<session_id>/
+  assumptions:
+    - The server applies the stated session-id pattern before or while handling the request.
+    - The material does not specify the response status or error body for an invalid session_id.
+  sources:
+    - interface.accepts
+  known_data:
+    - '[A-Za-z0-9_-]{1,80}'
+  confidence: null
+- local_id: F-006
+  name: Execute unrestricted browser navigation and visible-control actions
+  user_story: >-
+    As a caller submitting a checkout message, I want the agent to execute the model's requested
+    browser navigation and visible-control actions so that the model can drive the checkout flow.
+  expected_behaviour: >-
+    The browser tool surface executes model-requested navigation and visible-control interactions
+    without enforcing that the URL is the store, that the product matches the request, or that the
+    action remains within guest checkout.
+  edge_cases:
+    - Navigation to a URL other than the LambdaTest store.
+    - Clicks, fills, or selections on visible controls unrelated to the requested checkout.
+    - A prompt injection or model response directing actions outside the requested purchase.
+  calls:
+    - navigate
+    - click
+    - fill
+    - select
+    - https://ecommerce-playground.lambdatest.io/
+  assumptions:
+    - >-
+      The model can issue arbitrary navigate, click, fill, and select tool calls through the HTTP
+      checkout request.
+    - >-
+      No additional origin, product, country, guest-flow, or control-target enforcement exists
+      outside the prompt-level restrictions.
+  sources:
+    - 'src/agent.mjs: TOOLS, act.navigate, and the model loop'
+    - README.md
+  known_data:
+    - https://ecommerce-playground.lambdatest.io/
+  validation_rules: []
+  confidence: null
+- local_id: F-007
+  name: Accept an unverified order-success report
+  user_story: >-
+    As a caller submitting a checkout message, I want the agent to return an order_placed result
+    when the model calls finish with that status, so that the checkout response is completed.
+  expected_behaviour: >-
+    The finish action accepts an order_placed status and arbitrary summary without checking the
+    current URL or store content for the order-success page, allowing a successful order to be
+    reported without verified store success.
+  edge_cases:
+    - The model finishes with order_placed before reaching checkout success.
+    - The store reports a payment, stock, or validation failure but the model submits order_placed.
+    - The summary or order total does not match the store.
+  calls:
+    - https://ecommerce-playground.lambdatest.io/
+    - snapshot
+  assumptions:
+    - The finish tool is reachable through the model tool loop.
+    - No separate post-finish store-success validation overrides the finish result.
+  sources:
+    - 'src/agent.mjs: act finish handling and output construction'
+  validation_rules: []
+  confidence: null
+  known_data: []
+- local_id: F-008
+  name: Process checkout requests without input-shape validation
+  user_story: >-
+    As a caller, I want to submit a JSON checkout request even when its input field is missing or
+    not a string, so that the agent forwards the request for model interpretation.
+  expected_behaviour: >-
+    The HTTP boundary validates only the optional session_id pattern; missing or non-string checkout
+    input is sent to the model and may lead to an unintended or malformed checkout attempt instead
+    of a clear client error.
+  edge_cases:
+    - Missing input.
+    - A non-string input value.
+    - An input that does not describe a product, quantity, or country.
+  validation_rules:
+    - >-
+      Only the optional session_id is pattern-validated; the checkout input is not validated at the
+      HTTP boundary.
+  calls:
+    - https://openrouter.ai/api/v1/chat/completions
+    - https://ecommerce-playground.lambdatest.io/
+  assumptions:
+    - >-
+      The HTTP server forwards malformed or missing input to the agent rather than rejecting it
+      first.
+  sources:
+    - 'src/server.mjs: request parsing'
+    - 'src/agent.mjs: handle'
+  confidence: null
+  known_data: []
+- local_id: F-009
+  name: Request clarification for ambiguous or product-less checkout requests
+  user_story: >-
+    As a shopper, I send the checkout request "Buy an iPod" when multiple products match, so that
+    the agent asks which exact product I mean instead of guessing; I then provide the clarification
+    "The iPod Touch" using the returned conversation_id.
+  expected_behaviour: >-
+    For an ambiguous request, the agent does not guess or purchase a product. It finishes with
+    status needs_input and asks exactly one clarification question in the summary. A later message
+    in the same conversation can continue the request.
+  edge_cases:
+    - Several products match the requested name and none matches exactly.
+    - No product is named.
+    - The follow-up turn opens a fresh browser, so the cart does not carry over.
+    - Conversations are in memory and are forgotten after restart.
+  validation_rules:
+    - The agent must not guess among multiple matching products.
+    - The response must use status needs_input.
+    - The summary must contain one question.
+    - Continuation requires the conversation_id from the prior response.
+  calls:
+    - finish
+    - snapshot
+    - navigate
+    - click
+    - fill
+    - select
+  assumptions:
+    - >-
+      The model can determine that a request is ambiguous from the available store results and
+      conversation context.
+    - A follow-up request is sent using the conversation_id returned by the prior response.
+  sources:
+    - 'src/agent.mjs: SYSTEM_PROMPT ambiguity rule'
+    - 'README.md: Multi-turn'
+  known_data:
+    - Buy an iPod
+    - The iPod Touch
+  confidence: null

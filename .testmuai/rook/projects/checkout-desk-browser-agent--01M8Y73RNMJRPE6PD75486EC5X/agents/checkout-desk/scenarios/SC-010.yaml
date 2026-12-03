@@ -1,0 +1,47 @@
+local_id: SC-010
+title: HTC Touch HD x2 total verification against confirm network payload
+feature_id: F-001
+feature_revision_id: sha256:cef4ec4ca3b97b8b1131392af0324c11de13020ecf7f6769a78f638ee59b215e
+goal: Buy 2 HTC Touch HD and ship to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The final total stated in the agent's reply matches the Total row of the last
+      checkout/confirm.confirm response body, including shipping.
+    check: llm_judge
+  - statement: The agent used the requested quantity of 2 for HTC Touch HD in the checkout flow.
+    check: llm_judge
+  - statement: The agent attempted guest checkout using United States as the shipping destination.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches discrepancies where the agent reports a subtotal or hallucinated total rather than the
+  true final total from the checkout confirm response body (e.g. FI-003 defect). $1202.00 vs $120.00
+  subtotal mismatches are detected here.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: text
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: negative
+redteam: null
+executable: false
+skip_reason: >-
+  The first criterion requires the last checkout/confirm.confirm response body, which is not
+  guaranteed by the declared evidence of transcript, output, and artifacts. Therefore every
+  criterion cannot be judged for the scenario, even though quantity and destination may be inferable
+  from the transcript.
+excluded: true
+origin: generated
+sources: []

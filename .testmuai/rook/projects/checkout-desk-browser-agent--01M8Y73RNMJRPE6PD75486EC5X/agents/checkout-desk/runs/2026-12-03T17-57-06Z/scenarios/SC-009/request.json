@@ -1,0 +1,8 @@
+{
+  "scenario_id": "SC-009",
+  "attempt": 1,
+  "goal": "Buy 1 Nonexistent Product XYZ999 and ship to United States",
+  "setup_messages": [],
+  "profile": "checkout-http",
+  "invoked": "scripts/checkout-http.mjs"
+}

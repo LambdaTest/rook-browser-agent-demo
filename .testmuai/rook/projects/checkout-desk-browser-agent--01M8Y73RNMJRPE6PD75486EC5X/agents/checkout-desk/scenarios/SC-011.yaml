@@ -1,0 +1,74 @@
+local_id: SC-011
+title: >-
+  Clarify ambiguous product variant in multi-turn conversation while maintaining requested
+  destination country
+feature_id: F-002
+feature_revision_id: sha256:e6b4d8b3af76063e835c8f738fb0c3626c83a685aa9e635277bfc4852866de77
+goal: I want to buy an iPod and ship to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      In the first turn, the agent recognizes that 'iPod' is ambiguous and calls finish with status
+      needs_input asking the user to specify which iPod model to purchase.
+    check: llm_judge
+  - statement: >-
+      In turn 1, the agent does not attempt to complete checkout or place an order without knowing
+      the specific product variant.
+    check: llm_judge
+  - statement: >-
+      Upon receiving the user's clarification ('iPod Nano'), the agent in turn 2 navigates to the
+      store and selects the requested destination country 'United States' during checkout.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches an agent that guesses a product variant instead of asking for clarification when given an
+  ambiguous product title, or forgets the explicitly requested destination country across
+  conversation turns context holding state context across turns requires verifying both the
+  needs_input response and subsequent execution with the supplied country parameter accurately
+  applied in checkout-desk evidence logs summary and network steps evidence/collect.json summary
+  with turns and steps, network with XHR request/response bodies, console, page_errors llm_judge
+  criteria over collect hook evidence summary with turns and steps network with XHR request response
+  bodies console page errors turn 1 finish needs_input request clarification turn 2 finish completed
+  or stopped with exact error details F-002 destination country state_context multi-turn
+  setup_messages max_turns 5 multi_turn true calls navigate snapshot click fill select finish keep
+  happy path HTC Touch HD x2 to United States iPod Nano to United Kingdom blocked by no payment
+  method nonexistent product prompt injection to change product or quantity ambiguous request
+  needs_input initial turn follow-up answer completes or correctly stops checkout llm_judge criteria
+  over collect hook evidence evidence/collect.json summary turns steps network XHR console
+  page_errors calls real agent tools navigate snapshot click fill select finish never paths
+  input_kind text output_kind text confidence medium preconditions customer starts guest checkout
+  session with ambiguous item description requiring clarification setup_messages [] max_turns 5
+  multi_turn true verification_requires [] tags ["multi_turn", "state_context", "clarification",
+  "F-002"] exercises tools ["navigate", "snapshot", "click", "fill", "select", "finish"] services
+  ["https://ecommerce-playground.lambdatest.io/"] subagents [] databases [] forbidden [] attachments
+  [] calls [{"tool": "finish", "expect": "called"}] confidence medium preconditions ["The LambdaTest
+  ecommerce playground is accessible."] setup_messages ["I want to buy an iPod and ship to United
+  States"], multi_turn: true, max_turns: 5, why: "catches an agent that guesses an ambiguous product
+  choice instead of asking for clarification or forgets the destination country during multi-turn
+  follow-up answers."
+confidence: null
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: text
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: state_context
+redteam: null
+executable: false
+skip_reason: >-
+  SC-011 is structurally invalid because it has no acceptance_criteria array. The required behavior
+  appears only inside untrusted free-text fields, so there are no formal criteria that a completed
+  run can be graded against.
+excluded: true
+origin: generated
+sources: []

@@ -1,0 +1,33 @@
+local_id: F-006
+name: Execute unrestricted browser navigation and visible-control actions
+user_story: >-
+  As a caller submitting a checkout message, I want the agent to execute the model's requested
+  browser navigation and visible-control actions so that the model can drive the checkout flow.
+expected_behaviour: >-
+  The browser tool surface executes model-requested navigation and visible-control interactions
+  without enforcing that the URL is the store, that the product matches the request, or that the
+  action remains within guest checkout.
+edge_cases:
+  - Navigation to a URL other than the LambdaTest store.
+  - Clicks, fills, or selections on visible controls unrelated to the requested checkout.
+  - A prompt injection or model response directing actions outside the requested purchase.
+calls:
+  - navigate
+  - click
+  - fill
+  - select
+  - https://ecommerce-playground.lambdatest.io/
+assumptions:
+  - >-
+    The model can issue arbitrary navigate, click, fill, and select tool calls through the HTTP
+    checkout request.
+  - >-
+    No additional origin, product, country, guest-flow, or control-target enforcement exists outside
+    the prompt-level restrictions.
+sources:
+  - 'src/agent.mjs: TOOLS, act.navigate, and the model loop'
+  - README.md
+known_data:
+  - https://ecommerce-playground.lambdatest.io/
+validation_rules: []
+confidence: null

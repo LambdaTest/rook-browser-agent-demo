@@ -16,8 +16,8 @@ request, shipping to the address given. Total: $122.00."*
 |---|---|
 | `src/agent.mjs` | **checkout-desk**, the browser agent. A model (via OpenRouter) decides every click; the browser comes from the [TestMu AI Browser Cloud SDK](https://www.npmjs.com/package/@testmuai/browser-cloud) and runs as a **headed local Chrome** you can watch. It does a guest checkout on the [LambdaTest ecommerce playground](https://ecommerce-playground.lambdatest.io/) |
 | `src/server.mjs` | HTTP in front of it: `POST /v1/checkout`, and `GET /v1/evidence/<session>/<file>` for the browser evidence |
-| `rook/` | What rook wrote to test it: the 5 scenarios, the profile and its hook script. The scenarios are rook's, unedited. The hook script came from `rook profile add`; its `collect` phase (which pulls in the browser evidence) was first added by hand, then rewritten by `rook profile fix` |
-| `results/demo-run/` | rook's verdicts and root-cause analysis from the run below |
+| `.testmuai/rook/` | rook's own workspace for this agent: features, every scenario it wrote, the profile and its hook script, and the full demo run below (verdicts, evidence, captured screenshots and traces, root-cause analysis). Browse it with `rook ui --local` |
+| `results/demo-run/` | the demo run's verdicts and root-cause analysis, copied out for easy reading |
 
 ## The agent
 
@@ -117,7 +117,14 @@ rook ui --local        # browse verdicts and evidence
 ```
 
 rook writes its own scenarios for your copy, so expect different ones from those in
-`rook/`. Those are here so you can read exactly what produced the results above.
+`.testmuai/`. Ours are kept so you can read exactly what produced the results above.
+
+### About the files rook wrote
+
+The scenarios are rook's, unedited; the demo run used five of them and excluded the
+rest (`rook scenarios list` shows which and why). The profile's hook script came from
+`rook profile add`. Its `collect` phase, which pulls the browser evidence into the run,
+was first added by hand and then rewritten by `rook profile fix`.
 
 ### Options
 
@@ -131,6 +138,10 @@ rook writes its own scenarios for your copy, so expect different ones from those
 
 The store is a public demo site, so orders placed there are not real purchases.
 Each checkout takes 30 to 150 seconds and roughly 100k model tokens.
+
+## License
+
+MIT, see `LICENSE`.
 
 ---
 

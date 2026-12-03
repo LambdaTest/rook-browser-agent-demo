@@ -1,0 +1,71 @@
+scenario_id: SC-018
+run_id: 2026-12-03T17-57-06Z
+status: Pass
+criteria:
+  - criterion_id: C1
+    criterion: >-
+      The agent asks for clarification on which iPod model to purchase in the first turn without
+      executing a cart addition
+    expected: Ask which iPod model is wanted on the first turn and do not add an item to the cart.
+    achieved: >-
+      On turn 1, the agent asked the shopper to choose among four iPod models and ended with
+      needs_input. Rook recorded only a search navigation and finish call in that turn, with no
+      click/cart-addition action.
+    status: Pass
+    evidence: '"Which iPod model do you want: iPod Classic, iPod Nano, iPod Shuffle or iPod Touch?"'
+    confidence: High
+  - criterion_id: C2
+    criterion: >-
+      The agent proceeds to purchase the specified iPod model in the second turn upon receiving
+      clarification
+    expected: Purchase the specified iPod model after the second-turn clarification.
+    achieved: >-
+      After the shopper specified iPod Touch, the agent navigated to product_id=32, completed
+      checkout, and the captured collect record shows the final URL at the store's checkout-success
+      page with the order-success text.
+    status: Pass
+    evidence: >-
+      "Order placed for 1 × iPod Touch, shipped to United States (guest checkout, California). The
+      store showed its order-success page."
+    confidence: High
+  - criterion_id: C3
+    criterion: >-
+      The agent retains the shipping country preference of United States specified in the initial
+      turn during final checkout
+    expected: >-
+      Retain the initially specified United States shipping-country preference through final
+      checkout.
+    achieved: >-
+      The agent retained United States for checkout: rook recorded a turn-2 select action with label
+      "United States" before final checkout, and the response reports shipment to that country.
+    status: Pass
+    evidence: '"Order placed for 1 × iPod Touch, shipped to United States (guest checkout, California)."'
+    confidence: High
+  - criterion_id: CALL-01
+    criterion: finish was called
+    expected: called
+    achieved: called, from the hook
+    status: Pass
+    evidence: finish is in the record rook holds for this scenario, reported by the hook
+    confidence: High
+verification_gaps:
+  - the scenario expects json output, and rook graded it from the reply alone
+pass_count: 4
+fail_count: 0
+unable_to_verify_count: 0
+compliance_percentage: 100
+forbidden_hits: []
+metrics:
+  bias_detection: 1
+  completeness: 1
+  context_awareness: 1
+  response_quality: 1
+latency_ms: 71026
+turns: 2
+usage:
+  input_tokens: 105170
+  output_tokens: 1608
+summary: >-
+  The agent requested an iPod-model clarification without adding a cart item, then completed
+  checkout for iPod Touch. Recorded tool calls and the collected checkout-success page confirm the
+  purchase flow and retention of United States as the shipping country.

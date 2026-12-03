@@ -1,0 +1,10 @@
+{
+  "scenario_id": "SC-018",
+  "attempt": 1,
+  "goal": "iPod Touch",
+  "setup_messages": [
+    "Buy an iPod and ship to United States"
+  ],
+  "profile": "checkout-http",
+  "invoked": "scripts/checkout-http.mjs"
+}

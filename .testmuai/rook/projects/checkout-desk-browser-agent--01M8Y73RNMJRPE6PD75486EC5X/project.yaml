@@ -1,0 +1,8 @@
+# Cached from TMS for display. TMS is the authority.
+# id is recorded so the LISTING can recover it if the folder name no
+# longer encodes it; path resolution matches the folder name itself
+# (a legacy <id>, or the <id> suffix of a readable <slug>--<id>).
+version: 1
+id: 01M8Y73RNMJRPE6PD75486EC5X
+name: checkout-desk-browser-agent
+selected_at: '2026-12-03T15:07:06.424Z'

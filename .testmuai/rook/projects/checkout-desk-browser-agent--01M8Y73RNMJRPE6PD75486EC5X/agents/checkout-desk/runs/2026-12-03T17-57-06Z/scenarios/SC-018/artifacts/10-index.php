@@ -1,0 +1,1 @@
+{"error":{"warning":"Warning: Product could not be found!"},"redirect":"https:\/\/ecommerce-playground.lambdatest.io?route=product\/product&language=en-gb&product_id=0"}

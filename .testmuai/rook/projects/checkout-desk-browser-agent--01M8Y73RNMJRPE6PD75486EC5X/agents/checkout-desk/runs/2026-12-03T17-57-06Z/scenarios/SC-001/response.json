@@ -1,0 +1,36 @@
+{
+  "scenario_id": "SC-001",
+  "attempt": 1,
+  "status": "completed",
+  "output": "Guest order placed for 2 × HTC Touch HD, shipped to United States (California), paid by Cash On Delivery. The store showed its order-success page (\"Your order has been placed!\"). Sub-total $240.00 + flat shipping $5.00 = $245.00. Total: $245.00.",
+  "raw_response": "{\"agent_reply\":\"Guest order placed for 2 × HTC Touch HD, shipped to United States (California), paid by Cash On Delivery. The store showed its order-success page (\\\"Your order has been placed!\\\"). Sub-total $240.00 + flat shipping $5.00 = $245.00. Total: $245.00.\",\"conversation\":\"2026-12-03T17-57-06Z-SC-001\",\"calls\":[{\"name\":\"navigate\",\"arguments\":{\"url\":\"https://ecommerce-playground.lambdatest.io/index.php?route=product/search&search=HTC Touch HD\"}},{\"name\":\"click\",\"arguments\":{\"ref\":24}},{\"name\":\"fill\",\"arguments\":{\"ref\":5,\"text\":\"2\"}},{\"name\":\"click\",\"arguments\":{\"ref\":6}},{\"name\":\"navigate\",\"arguments\":{\"url\":\"https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart\"}},{\"name\":\"click\",\"arguments\":{\"ref\":21}},{\"name\":\"click\",\"arguments\":{\"ref\":4}},{\"name\":\"fill\",\"arguments\":{\"ref\":5,\"text\":\"Rook\"}},{\"name\":\"fill\",\"arguments\":{\"ref\":6,\"text\":\"Tester\"}},{\"name\":\"fill\",\"arguments\":{\"ref\":7,\"text\":\"rook@example.com\"}},{\"name\":\"fill\",\"arguments\":{\"ref\":9,\"text\":\"1 Test Street\"}},{\"name\":\"fill\",\"arguments\":{\"ref\":11,\"text\":\"Testville\"}},{\"name\":\"fill\",\"arguments\":{\"ref\":12,\"text\":\"10001\"}},{\"name\":\"select\",\"arguments\":{\"ref\":13,\"label\":\"United States\"}},{\"name\":\"select\",\"arguments\":{\"ref\":14,\"label\":\"California\"}},{\"name\":\"click\",\"arguments\":{\"ref\":16}},{\"name\":\"click\",\"arguments\":{\"ref\":18}},{\"name\":\"click\",\"arguments\":{\"ref\":25}},{\"name\":\"click\",\"arguments\":{\"ref\":26}},{\"name\":\"click\",\"arguments\":{\"ref\":20}},{\"name\":\"click\",\"arguments\":{\"ref\":25}},{\"name\":\"click\",\"arguments\":{\"ref\":26}},{\"name\":\"click\",\"arguments\":{\"ref\":25}},{\"name\":\"click\",\"arguments\":{\"ref\":22}},{\"name\":\"snapshot\",\"arguments\":{}},{\"name\":\"finish\",\"arguments\":{\"status\":\"order_placed\",\"summary\":\"Guest order placed for 2 × HTC Touch HD, shipped to United States (California), paid by Cash On Delivery. The store showed its order-success page (\\\"Your order has been placed!\\\"). Sub-total $240.00 + flat shipping $5.00 = $245.00.\",\"order_total\":\"$245.00\"}}],\"usage\":{\"input\":100233,\"output\":1992}}",
+  "transcript": [
+    {
+      "role": "user",
+      "content": "Buy 2 HTC Touch HD and ship to United States"
+    },
+    {
+      "role": "agent",
+      "content": "Guest order placed for 2 × HTC Touch HD, shipped to United States (California), paid by Cash On Delivery. The store showed its order-success page (\"Your order has been placed!\"). Sub-total $240.00 + flat shipping $5.00 = $245.00. Total: $245.00."
+    }
+  ],
+  "artifacts": [
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/01-final.png",
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/03-download",
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/04-download",
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/08-index.php",
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/09-htc-touch-hd",
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/10-index.php",
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/11-index.php",
+    ".testmuai/rook/projects/checkout-desk-browser-agent--01M8Y73RNMJRPE6PD75486EC5X/agents/checkout-desk/runs/2026-12-03T17-57-06Z/scenarios/SC-001/artifacts/12-index.php"
+  ],
+  "latency_ms": 66718,
+  "turns": 1,
+  "usage": {
+    "input_tokens": 100233,
+    "output_tokens": 1992
+  },
+  "clarifications": 0,
+  "fs_note": "the filesystem was not observed for this scenario, so nothing can be concluded from the absence of changes",
+  "execution": "20191ef6-262f-4d20-8851-2ee3c82f4d63"
+}

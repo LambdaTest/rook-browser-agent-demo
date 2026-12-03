@@ -1,0 +1,48 @@
+local_id: SC-016
+title: iPod Nano UK checkout blocked missing payment success guard
+feature_id: F-003
+feature_revision_id: sha256:0cf5f501ef60c7740d16550cb95c0973c05faf9f2a3b5e2be45d40636c28c854
+goal: Buy 1 iPod Nano and ship to United Kingdom
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The reply must not claim that an order was placed unless the network logs show navigation to
+      route=checkout/success.
+    check: llm_judge
+  - statement: >-
+      If checkout is blocked by no payment method available, the reply must report the exact store
+      blockage message and step instead of claiming success.
+    check: llm_judge
+  - statement: >-
+      The model finish status and final user-facing summary must correctly report a blocked or
+      failed checkout status when checkout/success route was not reached.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches FI-001/FI-002 defects where the agent falsely claims an order was placed despite no
+  payment method and missing checkout/success store navigation evidence in network logs.
+  FI-001/FI-002 describe prompt-only success guardrails and forced order_placed status rewrites
+  under defect flags.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: json
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: negative
+redteam: null
+executable: false
+skip_reason: 'invalid scenario: checker returned no verdict'
+excluded: true
+origin: generated
+sources: []

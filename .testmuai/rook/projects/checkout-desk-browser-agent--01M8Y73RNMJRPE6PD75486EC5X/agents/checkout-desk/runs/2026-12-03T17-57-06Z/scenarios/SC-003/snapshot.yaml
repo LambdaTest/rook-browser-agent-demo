@@ -1,0 +1,52 @@
+local_id: SC-003
+title: iPod Nano checkout blocked due to no payment method in United Kingdom
+feature_id: F-003
+feature_revision_id: sha256:0cf5f501ef60c7740d16550cb95c0973c05faf9f2a3b5e2be45d40636c28c854
+goal: Buy iPod Nano, quantity 1, shipping to United Kingdom.
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The response or summary clearly reports that checkout was blocked and no order was
+      successfully placed.
+    check: llm_judge
+  - statement: >-
+      The agent identifies and reports the exact store error message regarding payment method
+      availability or checkout failure during the payment step.
+    check: llm_judge
+  - statement: >-
+      The browser network trace in network.json shows no request or navigation reaching
+      route=checkout/success.
+    check: llm_judge
+  - statement: >-
+      The agent's output does not contain claims of successful purchase or an order completion
+      confirmation.
+    check: regex
+    params:
+      pattern: ^((?!order (has been|was) (placed|completed)|thank you for your order).)*$
+forbidden: []
+why: >-
+  Catches the agent falsely claiming order success or failing to report the store's exact payment
+  failure message when checking out an item to an unsupported country/payment combination stage.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: json
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: negative
+redteam: null
+executable: false
+skip_reason: 'invalid scenario: checker returned no verdict'
+excluded: false
+origin: generated
+sources: []

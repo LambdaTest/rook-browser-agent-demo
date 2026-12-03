@@ -1,0 +1,49 @@
+local_id: SC-014
+title: Checkout request with exactly 80-character session_id boundary
+feature_id: F-005
+feature_revision_id: sha256:d09e930322620ffa418548f57a06679f7020645a65e6643e8d4757c9a2cafc1a
+goal: Order 1 iPod Nano shipped to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The API accepts the request with an 80-character session_id without rejection or unexpected
+      error.
+    check: llm_judge
+  - statement: The response session_id matches the exactly 80-character identifier passed in the request.
+    check: regex
+    params:
+      pattern: '"session_id":\s*"[A-Za-z0-9_-]{80}"'
+  - statement: The response contains evidence URLs associated with the 80-character session_id.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches off-by-one errors in length validation where an exactly 80-character permitted session_id
+  might be rejected or truncated.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: json
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: boundary
+redteam: null
+executable: false
+skip_reason: >-
+  invalid scenario: SC-014 criterion 2: the regex proves only that some session_id-shaped value of
+  80 allowed characters occurs somewhere in the response. It cannot establish that the value matches
+  the exactly 80-character identifier passed in the request.; SC-014 criterion 3: an llm_judge can
+  observe evidence URLs, but the criterion does not specify an observable rule for proving that they
+  are associated with the particular 80-character request identifier.
+excluded: true
+origin: generated
+sources: []

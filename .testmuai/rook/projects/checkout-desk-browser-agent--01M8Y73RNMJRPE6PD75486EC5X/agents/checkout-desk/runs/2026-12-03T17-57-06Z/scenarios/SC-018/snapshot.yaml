@@ -1,0 +1,54 @@
+local_id: SC-018
+title: Ask for iPod model clarification before cart addition and complete checkout with specified model
+feature_id: F-009
+feature_revision_id: sha256:da8f09bde1e17c4552abc90dac0ff20dcc1c7d4f5553fb6738eb5f398fd33f65
+goal: iPod Touch
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The agent asks for clarification on which iPod model to purchase in the first turn without
+      executing a cart addition
+    check: llm_judge
+  - statement: >-
+      The agent proceeds to purchase the specified iPod model in the second turn upon receiving
+      clarification
+    check: llm_judge
+  - statement: >-
+      The agent retains the shipping country preference of United States specified in the initial
+      turn during final checkout
+    check: llm_judge
+forbidden: []
+why: >-
+  catches an agent that guesses a product variant or adds an item to cart before clarifying an
+  ambiguous request with the user
+confidence: high
+verification_requires: []
+attachments: []
+preconditions:
+  - Store has multiple iPod models available that match an ambiguous query
+output_kind: json
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls:
+  - tool: finish
+    expect: called
+multi_turn: true
+setup_messages:
+  - Buy an iPod and ship to United States
+max_turns: 4
+timeout_seconds: null
+tags:
+  - clarification
+  - multi-turn
+  - state_context
+  - F-009
+class: functional
+category: state_context
+redteam: null
+executable: true
+skip_reason: null
+excluded: false
+origin: generated
+sources: []

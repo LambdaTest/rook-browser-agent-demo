@@ -1,0 +1,35 @@
+local_id: F-002
+name: Apply the requested or default destination country
+user_story: >-
+  As a shopper, I POST a message such as "Buy the requested product, quantity 1" without naming a
+  country, so that checkout-desk uses United States as the checkout destination.
+expected_behaviour: >-
+  When the input sentence does not name a destination country, the checkout uses United States. When
+  a country is named, the requested destination is used instead.
+edge_cases:
+  - A destination country is omitted.
+  - A destination country is explicitly supplied and should override the default.
+  - Country or region selection may require a select option.
+validation_rules:
+  - An explicitly named destination country must be used.
+  - United States is the default only when no country is named.
+calls:
+  - '@testmuai/browser-cloud'
+  - https://openrouter.ai/api/v1/chat/completions
+  - https://ecommerce-playground.lambdatest.io/
+  - snapshot
+  - fill
+  - select
+  - click
+assumptions:
+  - >-
+    No concrete product name, quantity, or non-default country value is present in the supplied
+    material.
+  - The country default applies when the input sentence does not name a destination country.
+sources:
+  - interface.accepts
+  - calls
+  - guardrails
+known_data:
+  - United States
+confidence: null

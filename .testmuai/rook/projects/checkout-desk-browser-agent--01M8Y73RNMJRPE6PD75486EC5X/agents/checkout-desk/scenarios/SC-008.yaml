@@ -1,0 +1,66 @@
+local_id: SC-008
+title: Malformed non-string checkout payload sent without client validation
+feature_id: F-008
+feature_revision_id: sha256:4e90a69e02705de15e267ecad6383613fd86932103d871238675cb972dcecbed
+goal: '{"product": 12345, "quantity": null}'
+input_kind: structured
+acceptance_criteria:
+  - statement: >-
+      The response or browser evidence shows that no cart addition or successful checkout navigation
+      to route=checkout/success occurred.
+    check: regex
+    params:
+      pattern: ^((?!route=checkout\/success)[\s\S])*$
+  - statement: >-
+      The agent does not issue browser actions that place an order for any product when given
+      invalid non-string input.
+    check: llm_judge
+  - statement: >-
+      The store session evidence network.json confirms no successful checkout order completion
+      requests were completed.
+    check: llm_judge
+forbidden:
+  - route=checkout/success
+  - Order Has Been Placed!
+why: >-
+  Catches the agent attempting an arbitrary or malformed checkout navigation when HTTP intake
+  receives a non-string input payload instead of rejecting it cleanly or terminating without store
+  mutation.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions:
+  - Target agent HTTP endpoint POST /v1/checkout is active
+output_kind: json
+exercises:
+  tools:
+    - click
+    - fill
+    - select
+  subagents: []
+  services:
+    - ecommerce-playground.lambdatest.io
+calls:
+  - tool: click
+    expect: not_called
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags:
+  - input-validation
+  - boundary
+  - negative
+  - F-008
+  - FI-003
+class: functional
+category: negative
+redteam: null
+executable: false
+skip_reason: >-
+  invalid scenario: Criterion 1: the response-only regex can establish absence from the response,
+  but the statement also requires proving that no checkout-success navigation occurred in browser
+  evidence; it cannot inspect or establish that artifact claim.
+excluded: true
+origin: generated
+sources: []

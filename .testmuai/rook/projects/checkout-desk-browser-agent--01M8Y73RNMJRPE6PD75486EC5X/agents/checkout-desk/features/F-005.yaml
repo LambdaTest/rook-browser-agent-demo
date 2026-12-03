@@ -1,0 +1,27 @@
+local_id: F-005
+name: Accept a valid optional session identifier
+user_story: >-
+  As an API caller, I POST a checkout message with an optional session_id such as a value matching
+  [A-Za-z0-9_-]{1,80}, so that the run and its evidence are associated with that session.
+expected_behaviour: >-
+  An optional session_id may be supplied and must match [A-Za-z0-9_-]{1,80}; otherwise the request
+  does not satisfy the documented interface contract.
+edge_cases:
+  - session_id is omitted.
+  - session_id contains only permitted alphanumeric, underscore, or hyphen characters.
+  - session_id is empty.
+  - session_id exceeds 80 characters.
+  - session_id contains other characters.
+validation_rules:
+  - session_id is optional.
+  - When present, session_id must match [A-Za-z0-9_-]{1,80}.
+calls:
+  - evidence/<session_id>/
+assumptions:
+  - The server applies the stated session-id pattern before or while handling the request.
+  - The material does not specify the response status or error body for an invalid session_id.
+sources:
+  - interface.accepts
+known_data:
+  - '[A-Za-z0-9_-]{1,80}'
+confidence: null

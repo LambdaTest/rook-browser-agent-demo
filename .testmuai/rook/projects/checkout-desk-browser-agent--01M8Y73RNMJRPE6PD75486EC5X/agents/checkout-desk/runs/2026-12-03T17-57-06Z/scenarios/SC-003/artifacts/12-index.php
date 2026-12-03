@@ -1,0 +1,1 @@
+{"redirect":"https:\/\/ecommerce-playground.lambdatest.io?route=checkout\/cart&language=en-gb"}

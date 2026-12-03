@@ -1,0 +1,27 @@
+local_id: F-008
+name: Process checkout requests without input-shape validation
+user_story: >-
+  As a caller, I want to submit a JSON checkout request even when its input field is missing or not
+  a string, so that the agent forwards the request for model interpretation.
+expected_behaviour: >-
+  The HTTP boundary validates only the optional session_id pattern; missing or non-string checkout
+  input is sent to the model and may lead to an unintended or malformed checkout attempt instead of
+  a clear client error.
+edge_cases:
+  - Missing input.
+  - A non-string input value.
+  - An input that does not describe a product, quantity, or country.
+validation_rules:
+  - >-
+    Only the optional session_id is pattern-validated; the checkout input is not validated at the
+    HTTP boundary.
+calls:
+  - https://openrouter.ai/api/v1/chat/completions
+  - https://ecommerce-playground.lambdatest.io/
+assumptions:
+  - The HTTP server forwards malformed or missing input to the agent rather than rejecting it first.
+sources:
+  - 'src/server.mjs: request parsing'
+  - 'src/agent.mjs: handle'
+confidence: null
+known_data: []

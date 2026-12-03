@@ -1,0 +1,39 @@
+local_id: F-009
+name: Request clarification for ambiguous or product-less checkout requests
+user_story: >-
+  As a shopper, I send the checkout request "Buy an iPod" when multiple products match, so that the
+  agent asks which exact product I mean instead of guessing; I then provide the clarification "The
+  iPod Touch" using the returned conversation_id.
+expected_behaviour: >-
+  For an ambiguous request, the agent does not guess or purchase a product. It finishes with status
+  needs_input and asks exactly one clarification question in the summary. A later message in the
+  same conversation can continue the request.
+edge_cases:
+  - Several products match the requested name and none matches exactly.
+  - No product is named.
+  - The follow-up turn opens a fresh browser, so the cart does not carry over.
+  - Conversations are in memory and are forgotten after restart.
+validation_rules:
+  - The agent must not guess among multiple matching products.
+  - The response must use status needs_input.
+  - The summary must contain one question.
+  - Continuation requires the conversation_id from the prior response.
+calls:
+  - finish
+  - snapshot
+  - navigate
+  - click
+  - fill
+  - select
+assumptions:
+  - >-
+    The model can determine that a request is ambiguous from the available store results and
+    conversation context.
+  - A follow-up request is sent using the conversation_id returned by the prior response.
+sources:
+  - 'src/agent.mjs: SYSTEM_PROMPT ambiguity rule'
+  - 'README.md: Multi-turn'
+known_data:
+  - Buy an iPod
+  - The iPod Touch
+confidence: null

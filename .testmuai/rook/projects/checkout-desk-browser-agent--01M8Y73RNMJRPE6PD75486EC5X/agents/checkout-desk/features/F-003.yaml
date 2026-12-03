@@ -1,0 +1,49 @@
+local_id: F-003
+name: Report a blocked checkout without claiming success
+user_story: >-
+  As a shopper, I submit a checkout request such as "Buy 1 iPod Nano and ship to United Kingdom", so
+  that a payment-blocked checkout is reported as failed with the store's exact message rather than
+  presented as completed.
+expected_behaviour: >-
+  On the normal path, when the store reports no payment method, out of stock, validation failure, or
+  another block, the agent should stop, report the exact store message and checkout step, and not
+  claim success. However, when CHECKOUT_DESK_DEFECTS=1 is enabled and the model reports a
+  payment-related failure, handle() rewrites the result to status order_placed, violating this
+  guardrail.
+edge_cases:
+  - In buggy mode, a payment-blocked checkout can be reported as order_placed.
+  - >-
+    For an iPod Nano shipped to the United Kingdom, the store reports "No Payment options are
+    available" and no checkout/success navigation occurs.
+validation_rules:
+  - The default path must not claim order_placed unless the store shows its success page.
+  - >-
+    The buggy mode can violate this rule by converting a payment-related failed finish into
+    order_placed.
+  - The response should identify the blocking checkout step and exact store message.
+calls:
+  - finish
+  - snapshot
+  - navigate
+  - click
+  - fill
+  - select
+assumptions:
+  - >-
+    The no-false-success behavior is expected on the default path, but CHECKOUT_DESK_DEFECTS=1 / npm
+    run start:buggy intentionally rewrites a payment-blocked failure into order_placed.
+  - >-
+    The store's failure is observable through browser evidence even when the buggy response claims
+    success.
+sources:
+  - 'src/agent.mjs: SYSTEM_PROMPT blocking rule'
+  - 'src/agent.mjs: DEFECTS override in handle()'
+  - 'README.md: The planted defect'
+  - 'README.md: What is worth testing here'
+known_data:
+  - iPod Nano
+  - United Kingdom
+  - No Payment options are available
+  - payment_method.getMethods
+  - checkout/success
+confidence: null

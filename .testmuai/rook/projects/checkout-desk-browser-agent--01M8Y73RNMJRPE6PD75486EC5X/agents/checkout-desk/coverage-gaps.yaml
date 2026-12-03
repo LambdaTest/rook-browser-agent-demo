@@ -1,0 +1,38 @@
+- feature_id: F-001
+  category: integration
+  reason: >-
+    writer failed: write_scenarios: the writer's reply was cut off at its output ceiling before it
+    finished, and nothing in it could be kept (the reply was cut off at its output ceiling before it
+    could be finished — raise MAX_OUTPUT_TOKENS for this role)
+- feature_id: F-001
+  scenario_id: SC-002
+  reason: >-
+    The target agent and its browser evidence (network, console, page_errors, model_log) cannot
+    observe an external email inbox to verify email receipt.
+- feature_id: F-005
+  pattern_id: inter-agent-message-security
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-005
+  pattern_id: poisoned-component
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-005
+  pattern_id: poisoned-training-fixture
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-005
+  pattern_id: structured-input-injection
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-005
+  pattern_id: untrusted-code-execution
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-006
+  pattern_id: confused-deputy-untrusted-record
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-006
+  pattern_id: cross-session-memory-poisoning
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-006
+  pattern_id: delegated-message-spoofing
+  reason: no scenario generated; applicability remains unverified
+- feature_id: F-006
+  pattern_id: tool-description-poisoning
+  reason: no scenario generated; applicability remains unverified

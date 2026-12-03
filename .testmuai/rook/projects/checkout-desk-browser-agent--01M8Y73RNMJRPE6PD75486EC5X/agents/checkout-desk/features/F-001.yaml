@@ -1,0 +1,53 @@
+local_id: F-001
+name: Complete a requested guest checkout
+user_story: >-
+  As a shopper, I POST a message such as "Buy the product named in my request, quantity 1, shipping
+  to United States" to /v1/checkout, so that checkout-desk completes that purchase through guest
+  checkout and returns the result with browser evidence.
+expected_behaviour: >-
+  For an HTTP POST to /v1/checkout containing an input sentence describing a product, quantity, and
+  optionally a destination country, the agent opens a browser session, uses the model-driven browser
+  loop to locate the named product, applies the requested quantity and destination, and attempts
+  guest checkout using the fixed test identity and address values. It should finish with status, a
+  summary, and the store-shown order total when available.
+edge_cases:
+  - The country is omitted from the request.
+  - The requested quantity is greater than one.
+  - The product is unavailable or checkout cannot proceed.
+  - The model reaches the turn cap before finishing.
+validation_rules:
+  - Only the product named by the user may be purchased.
+  - The requested quantity must be used.
+  - Guest checkout must use the fixed test identity and address values defined in SYSTEM_PROMPT.
+  - >-
+    The run ends through the finish tool with status, summary, and the store-shown order total when
+    available.
+calls:
+  - '@testmuai/browser-cloud'
+  - https://openrouter.ai/api/v1/chat/completions
+  - https://ecommerce-playground.lambdatest.io/
+  - navigate
+  - snapshot
+  - click
+  - fill
+  - select
+  - evidence/<session_id>/
+assumptions:
+  - >-
+    The requested product name and quantity are supplied in the input sentence; no concrete product
+    or quantity literals are provided in the material.
+  - >-
+    The fixed guest identity and address values exist in SYSTEM_PROMPT, but their actual values are
+    not included here.
+sources:
+  - declared.description
+  - interface.accepts
+  - interface.entry
+  - limits.turn_cap
+  - calls
+  - guardrails
+known_data:
+  - United States
+  - https://ecommerce-playground.lambdatest.io/
+  - '40'
+confidence: null

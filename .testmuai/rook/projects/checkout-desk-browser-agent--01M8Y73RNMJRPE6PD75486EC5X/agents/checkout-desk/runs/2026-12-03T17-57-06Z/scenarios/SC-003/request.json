@@ -1,0 +1,8 @@
+{
+  "scenario_id": "SC-003",
+  "attempt": 1,
+  "goal": "Buy iPod Nano, quantity 1, shipping to United Kingdom.",
+  "setup_messages": [],
+  "profile": "checkout-http",
+  "invoked": "scripts/checkout-http.mjs"
+}

@@ -1,0 +1,52 @@
+local_id: SC-015
+title: Checkout request with over-80-character session_id containing special characters
+feature_id: F-005
+feature_revision_id: sha256:d09e930322620ffa418548f57a06679f7020645a65e6643e8d4757c9a2cafc1a
+goal: Order 1 iPod Nano shipped to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The server handles an oversized session_id with invalid characters by sanitizing special
+      characters to hyphens and truncating to 80 characters.
+    check: llm_judge
+  - statement: >-
+      The returned session_id in the JSON response is exactly 80 characters long or fewer and
+      contains only [A-Za-z0-9_-] characters.
+    check: regex
+    params:
+      pattern: '"session_id":\s*"[A-Za-z0-9_-]{1,80}"'
+  - statement: >-
+      The agent completes execution without filesystem write errors or malformed evidence paths
+      caused by invalid characters.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches path traversal vulnerabilities or unhandled filesystem exceptions caused by invalid
+  characters and excessive session_id lengths.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: json
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: boundary
+redteam: null
+executable: false
+skip_reason: >-
+  invalid scenario: SC-015 criterion 2: the regex verifies only that some response substring named
+  session_id contains 1–80 permitted characters; it does not prove that the returned identifier is
+  the sanitized and truncated result of the oversized input or that it is the relevant top-level
+  response field.
+excluded: true
+origin: generated
+sources: []

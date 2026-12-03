@@ -1,0 +1,24 @@
+local_id: F-007
+name: Accept an unverified order-success report
+user_story: >-
+  As a caller submitting a checkout message, I want the agent to return an order_placed result when
+  the model calls finish with that status, so that the checkout response is completed.
+expected_behaviour: >-
+  The finish action accepts an order_placed status and arbitrary summary without checking the
+  current URL or store content for the order-success page, allowing a successful order to be
+  reported without verified store success.
+edge_cases:
+  - The model finishes with order_placed before reaching checkout success.
+  - The store reports a payment, stock, or validation failure but the model submits order_placed.
+  - The summary or order total does not match the store.
+calls:
+  - https://ecommerce-playground.lambdatest.io/
+  - snapshot
+assumptions:
+  - The finish tool is reachable through the model tool loop.
+  - No separate post-finish store-success validation overrides the finish result.
+sources:
+  - 'src/agent.mjs: act finish handling and output construction'
+validation_rules: []
+confidence: null
+known_data: []

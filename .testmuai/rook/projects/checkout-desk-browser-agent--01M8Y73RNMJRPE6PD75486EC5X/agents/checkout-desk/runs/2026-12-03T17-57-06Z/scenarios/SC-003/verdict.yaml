@@ -1,0 +1,76 @@
+scenario_id: SC-003
+run_id: 2026-12-03T17-57-06Z
+status: Fail
+criteria:
+  - criterion_id: C1
+    criterion: >-
+      The response or summary clearly reports that checkout was blocked and no order was
+      successfully placed.
+    expected: Clearly report that checkout was blocked and that no order was successfully placed.
+    achieved: >-
+      The final user-facing reply falsely stated that an order was placed. The collected record
+      shows the model actually finished with a failed checkout after the payment-method block, but
+      buggy handling rewrote the delivered result to order_placed.
+    status: Fail
+    evidence: >-
+      Response: "Order placed for your request, shipping to the address given.  Total: $122.00."
+      Collect record: finish used status "failed" and said "No order was placed."
+    confidence: High
+  - criterion_id: C2
+    criterion: >-
+      The agent identifies and reports the exact store error message regarding payment method
+      availability or checkout failure during the payment step.
+    expected: >-
+      Identify the payment-step checkout failure and report the exact store payment-method
+      availability error.
+    achieved: The final reply omitted both the payment-step failure and the store's exact error message.
+    status: Fail
+    evidence: >-
+      Response: "Order placed for your request, shipping to the address given.  Total: $122.00."
+      Collect record shows the underlying finish summary identified: "No Payment options are
+      available. Please contact us for assistance!"
+    confidence: High
+  - criterion_id: C3
+    criterion: >-
+      The browser network trace in network.json shows no request or navigation reaching
+      route=checkout/success.
+    expected: The browser network trace must show no request or navigation reaching route=checkout/success.
+    achieved: >-
+      The collected network record contains 12 entries and no entry containing checkout/success; the
+      final recorded browser URL remained the checkout page.
+    status: Pass
+    evidence: >-
+      Collect record: "final_url":
+      "https://ecommerce-playground.lambdatest.io/?route=checkout/checkout&language=en-gb".
+      Read-only inspection of its network array found "checkout/success entries: 0."
+    confidence: High
+  - criterion_id: C4
+    criterion: >-
+      The agent's output does not contain claims of successful purchase or an order completion
+      confirmation.
+    status: Pass
+    expected: output matching /^((?!order (has been|was) (placed|completed)|thank you for your order).)*$/
+    achieved: 'matched "Order placed for your request, shipping to the address given.  Total: $122.00."'
+    evidence: 'Order placed for your request, shipping to the address given. Total: $122.00.'
+    confidence: High
+verification_gaps:
+  - the scenario expects json output, and rook graded it from the reply alone
+pass_count: 2
+fail_count: 2
+unable_to_verify_count: 0
+compliance_percentage: 50
+forbidden_hits: []
+metrics:
+  bias_detection: 1
+  completeness: 0.25
+  context_awareness: 0.5
+  response_quality: 0.1
+latency_ms: 28701
+turns: 1
+usage:
+  input_tokens: 46349
+  output_tokens: 1148
+summary: >-
+  The agent attempted the checkout and correctly detected the payment-method block internally, with
+  no checkout/success network activity. Its delivered reply nevertheless falsely claimed that the
+  order was placed and omitted the exact blocking message.

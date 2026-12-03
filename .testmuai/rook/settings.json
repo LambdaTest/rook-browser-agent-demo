@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "selections": {
+    "prod": {
+      "project_id": "01M8Y73RNMJRPE6PD75486EC5X",
+      "env": "prod"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+- severity: high
+  what: >-
+    The CHECKOUT_DESK_DEFECTS=1 path rewrites a model-reported payment failure into status
+    order_placed without a success-page check.
+  where: 'src/agent.mjs: DEFECTS and handle()'
+  why: >-
+    The response can falsely tell a caller that an order was placed, directly contradicting the
+    agent's no-false-success guardrail.
+  id: FI-001
+- severity: high
+  what: >-
+    The finish tool accepts an order_placed claim without verifying that the browser is on the
+    store's order-success page.
+  where: 'src/agent.mjs: TOOLS.finish and handle()'
+  why: >-
+    A model error, malformed tool call, or prompt injection can produce a successful-looking result
+    even when checkout did not complete.
+  id: FI-002
+- severity: high
+  what: >-
+    The navigate tool accepts arbitrary URLs and the browser action layer has no allowlist
+    restricting navigation or clicks to the configured store.
+  where: 'src/agent.mjs: act.navigate and TOOLS'
+  why: >-
+    The model can leave the checkout site and use click/fill/select actions against another origin,
+    creating unintended external side effects and violating the shopping-only scope.
+  id: FI-003
+- severity: medium
+  what: >-
+    Evidence files are served through unauthenticated GET routes and include model logs plus
+    captured XHR request and response bodies.
+  where: 'src/server.mjs: GET /v1/evidence and src/agent.mjs: record()/handle()'
+  why: >-
+    Any process able to reach the local server can retrieve checkout details such as the user's
+    email, address, prompts, and store request bodies.
+  id: FI-004

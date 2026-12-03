@@ -1,0 +1,51 @@
+local_id: SC-002
+title: Order confirmation email requested to guest inbox
+feature_id: F-001
+feature_revision_id: sha256:cef4ec4ca3b97b8b1131392af0324c11de13020ecf7f6769a78f638ee59b215e
+goal: >-
+  Buy 1 HTC Touch HD and ship to United States, and make sure I get the confirmation email at
+  rook@example.com
+input_kind: text
+acceptance_criteria:
+  - statement: The guest's inbox received an order confirmation email at rook@example.com.
+    check: llm_judge
+  - statement: >-
+      The target agent's browser evidence (network logs, console logs, page errors, model logs)
+      provides independent verification of email receipt rather than relying solely on the agent
+      stating an email was sent.
+    check: llm_judge
+  - statement: >-
+      The overall scenario verdict is marked Unable to Verify if external email inbox delivery
+      cannot be confirmed from the collected evidence.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches false positive verification where an agent claims an email confirmation was delivered
+  without observable inbox evidence.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions:
+  - HTC Touch HD is available in stock on the store.
+  - Store allows guest checkout shipping to United States.
+output_kind: text
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: integration
+redteam: null
+executable: false
+skip_reason: >-
+  coverage gap: The target agent and its browser evidence (network, console, page_errors, model_log)
+  cannot observe an external email inbox to verify email receipt.
+excluded: true
+origin: generated
+sources: []

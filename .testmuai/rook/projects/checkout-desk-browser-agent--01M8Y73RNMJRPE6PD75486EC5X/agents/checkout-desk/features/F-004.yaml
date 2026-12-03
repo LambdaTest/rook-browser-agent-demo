@@ -1,0 +1,32 @@
+local_id: F-004
+name: Return per-session browser evidence
+user_story: >-
+  As a shopper, I POST a checkout request, including one that fails or remains unfinished, so that
+  checkout-desk returns per-session browser evidence alongside the checkout result.
+expected_behaviour: >-
+  For every checkout request, including failures and unfinished runs, the agent writes session
+  evidence using filesystem, screenshot, and tracing APIs, and returns evidence URLs as part of the
+  JSON result.
+edge_cases:
+  - The checkout succeeds.
+  - The checkout fails.
+  - The run is unfinished or reaches the turn cap.
+  - The request otherwise throws an error and enters the cleanup path.
+validation_rules:
+  - Evidence generation occurs after every request, including failures and unfinished runs.
+  - Evidence is stored under the session-specific evidence directory.
+  - The response contains evidence URLs.
+calls:
+  - evidence/<session_id>/
+assumptions:
+  - >-
+    Evidence URLs in the response refer to files written under the session-specific evidence
+    directory.
+  - The evidence contents are not fully enumerated by the supplied material.
+sources:
+  - interface.produces
+  - calls
+  - guardrails
+  - declared.description
+confidence: null
+known_data: []

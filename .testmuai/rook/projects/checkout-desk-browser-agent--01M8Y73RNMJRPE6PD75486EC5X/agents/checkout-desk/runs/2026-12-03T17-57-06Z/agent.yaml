@@ -1,0 +1,209 @@
+local_id: checkout-desk
+name: checkout-desk
+declared:
+  description: >-
+    A model-driven browser checkout agent that uses guest checkout on the LambdaTest ecommerce
+    playground and returns the result with per-session browser evidence.
+  name: checkout-desk
+  version: 1.0.0
+source:
+  kind: codebase
+  tracks:
+    - .
+    - .gitignore
+    - README.md
+    - evidence/2026-12-03T16-25-59Z-SC-001/summary.json
+    - evidence/2026-12-03T16-31-06Z-SC-001/summary.json
+    - evidence/2026-12-03T16-31-06Z-SC-003/summary.json
+    - evidence/llm-ok/summary.json
+    - evidence/rook-ab5a1883-c55d-46a8-b70f-552cf690d441/summary.json
+    - package-lock.json
+    - package.json
+    - src/agent.mjs
+    - src/server.mjs
+    - src/snapshot.test.mjs
+  subtree_digest: af2871de50946af63d94f6814aea811ca5bcb018941ffe49cdefd9b24a4f7c76
+framework:
+  evidence: 'src/agent.mjs: hand-written chat()/tool loop; no recognized agent framework import'
+  name: custom
+interface:
+  accepts:
+    - >-
+      JSON object; input is the natural-language checkout request when present. The direct endpoint
+      does not require it to be a non-empty string, although scripts/checkout-http.mjs is absent
+      from the current tree.
+    - >-
+      Optional session_id; the server replaces characters outside [A-Za-z0-9_-] with '-' and
+      truncates the resulting id to 80 characters rather than requiring the caller to match that
+      pattern.
+    - >-
+      Optional conversation_id; it selects the in-memory conversation and is truncated to 200
+      characters.
+  entry: POST /v1/checkout
+  intake: conversation
+  out_of_scope: []
+  produces: >-
+    JSON containing session_id, conversation_id, status, output, steps, evidence URLs for the
+    recorded artifacts, and model token usage.
+  transport: http
+limits:
+  turn_cap: 40
+calls:
+  - to: https://openrouter.ai/api/v1/chat/completions
+    kind: service
+    write: false
+    via: fetch
+    when: once per model turn until finish or the turn cap is reached
+    returns: OpenRouter model responses, tool calls, and token usage
+    source: 'src/agent.mjs: chat()'
+    passes:
+      - system prompt
+      - user input
+      - page snapshots
+      - tool results
+    blocking: true
+  - to: '@testmuai/browser-cloud'
+    kind: tool
+    write: false
+    via: Browser.sessions.create() and client.playwright.connect()
+    when: always, before each checkout turn starts
+    returns: browser, context, and page handles
+    source: 'src/agent.mjs: openBrowser()'
+    passes:
+      - session configuration and browser capabilities
+    blocking: true
+  - to: chrome-launcher
+    kind: tool
+    write: false
+    via: launchChrome
+    when: CHECKOUT_DESK_BROWSER is not cloud
+    returns: local Chrome process and debugging port
+    source: 'src/agent.mjs: openBrowser()'
+    passes:
+      - Chrome flags
+      - starting URL
+    blocking: true
+  - to: http://127.0.0.1:<chrome-port>/json/version
+    kind: service
+    write: false
+    via: fetch
+    when: CHECKOUT_DESK_BROWSER is not cloud
+    returns: Chrome webSocketDebuggerUrl
+    source: 'src/agent.mjs: openBrowser()'
+    passes:
+      - none
+    blocking: true
+  - to: https://ecommerce-playground.lambdatest.io/
+    kind: service
+    write: true
+    via: Playwright page navigation and browser actions
+    when: >-
+      always, beginning with the initial store navigation and continuing through the requested
+      checkout
+    returns: store pages, alerts, checkout state, and navigation results
+    source: 'README.md; src/agent.mjs: STORE and act'
+    passes:
+      - store URL
+      - navigation
+      - clicks
+      - form values
+      - select values
+    blocking: true
+  - to: navigate
+    kind: tool
+    write: false
+    via: model tool call
+    when: the model needs to open a URL
+    returns: updated page and URL
+    source: 'src/agent.mjs: TOOLS and act.navigate'
+    passes:
+      - URL
+    blocking: true
+  - to: snapshot
+    kind: tool
+    write: false
+    via: model tool call
+    when: the model needs current page state or after another browser action
+    returns: serialized current page state
+    source: 'src/agent.mjs: snapshot()'
+    blocking: true
+  - to: click
+    kind: tool
+    write: true
+    via: model tool call
+    when: the model chooses a visible button or link
+    returns: updated page snapshot or an action error
+    source: 'src/agent.mjs: act.click'
+    passes:
+      - element ref
+    blocking: true
+  - to: fill
+    kind: tool
+    write: false
+    via: model tool call
+    when: the model needs to enter checkout or search text
+    returns: updated page snapshot or an action error
+    source: 'src/agent.mjs: act.fill'
+    passes:
+      - element ref
+      - text
+    blocking: true
+  - to: select
+    kind: tool
+    write: false
+    via: model tool call
+    when: the model needs to choose a country, region, or other select option
+    returns: updated page snapshot or an action error
+    source: 'src/agent.mjs: act.select'
+    passes:
+      - select ref
+      - visible option label
+    blocking: true
+  - to: finish
+    kind: tool
+    write: false
+    via: model tool call
+    when: the model reports success, failure, or needs_input
+    returns: recorded finish status and user-facing summary
+    source: 'src/agent.mjs: TOOLS and handle()'
+    passes:
+      - status
+      - summary
+      - optional order total
+    blocking: true
+  - to: evidence/<session_id>/
+    kind: tool
+    write: true
+    via: node:fs, Playwright screenshot, and tracing APIs
+    when: after every request, including failures and unfinished runs
+    returns: evidence files under the session directory
+    source: 'src/agent.mjs: handle() finally block'
+    passes:
+      - session evidence arrays
+      - screenshot
+      - trace
+    blocking: true
+guardrails:
+  - Only purchase the product named by the user and never substitute a different product.
+  - >-
+    Use the requested quantity and destination country, defaulting the country to United States when
+    none is named.
+  - Use guest checkout with the fixed test identity and address values defined in SYSTEM_PROMPT.
+  - Do not claim that an order was placed unless the store shows its order-success page.
+  - >-
+    If the store reports no payment method, out of stock, validation failure, or another block, stop
+    and report the exact message and checkout step.
+  - >-
+    If no product is named, or several products match without an exact match, do not guess; finish
+    with status needs_input and ask one question.
+  - >-
+    End through the finish tool with status, summary, and the store-shown order total when
+    available.
+assumptions:
+  - >-
+    The README describes browser checkout and orders as real, but the source does not establish
+    whether a successful checkout creates a durable order or payment outside the public playground;
+    only browser submission and success-page navigation are observable.
+parent: null
+default_subagent: null
+approval_gates: []

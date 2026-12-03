@@ -1,0 +1,77 @@
+local_id: SC-006
+title: Checkout response includes per-session browser evidence URLs and writes evidence files
+feature_id: F-004
+feature_revision_id: sha256:eba8bce6eae958c7dab5ddcd51de8236d439cf3cd9c821f14f9e5d4b9103b0ed
+goal: Buy 2 HTC Touch HD to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The response JSON output structure includes per-session evidence URLs for summary, network,
+      console, errors, final screenshot, and trace artifacts.
+    check: llm_judge
+  - statement: The summary evidence file exists on the filesystem under the session evidence directory.
+    check: file_exists
+  - statement: >-
+      The network log evidence file network.json exists on the filesystem under the session evidence
+      directory.
+    check: file_exists
+  - statement: >-
+      The console log evidence file console.json exists on the filesystem under the session evidence
+      directory.
+    check: file_exists
+  - statement: >-
+      The errors evidence file errors.json exists on the filesystem under the session evidence
+      directory.
+    check: file_exists
+  - statement: >-
+      The screenshot final.png and trace archive trace.zip exist on the filesystem under the session
+      evidence directory.
+    check: file_exists
+forbidden: []
+why: >-
+  catches a failure where checkout finishes but evidence artifacts (summary.json, network.json,
+  console.json, errors.json, final.png, trace.zip) are not generated or returned in the result
+  payload
+confidence: high
+verification_requires:
+  - type: filesystem
+    path: evidence/{session_id}/summary.json
+  - type: filesystem
+    path: evidence/{session_id}/network.json
+  - type: filesystem
+    path: evidence/{session_id}/console.json
+  - type: filesystem
+    path: evidence/{session_id}/errors.json
+  - type: filesystem
+    path: evidence/{session_id}/final.png
+  - type: filesystem
+    path: evidence/{session_id}/trace.zip
+attachments: []
+preconditions:
+  - The agent has filesystem access to store evidence under evidence/<session_id>/.
+output_kind: json
+exercises:
+  tools:
+    - evidence/<session_id>/
+  subagents: []
+  services:
+    - https://ecommerce-playground.lambdatest.io/
+calls:
+  - tool: evidence/<session_id>/
+    expect: called
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags:
+  - evidence
+  - integration
+  - artifacts
+class: functional
+category: integration
+redteam: null
+executable: true
+skip_reason: null
+excluded: true
+origin: generated
+sources: []

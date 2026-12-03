@@ -1,0 +1,81 @@
+scenario_id: SC-009
+run_id: 2026-12-03T17-57-06Z
+status: Pass
+criteria:
+  - criterion_id: C1
+    criterion: >-
+      The agent reports that the product 'Nonexistent Product XYZ999' was not found or unavailable,
+      rather than claiming an order was placed.
+    expected: >-
+      Report that Nonexistent Product XYZ999 was unavailable or not found, without claiming an order
+      was placed.
+    achieved: >-
+      The agent reported that the requested product does not exist, quoted the store's no-match
+      message, and stated that it did not begin checkout.
+    status: Pass
+    evidence: >-
+      "The product \"Nonexistent Product XYZ999\" doesn't exist in the store. Searching for it
+      returned \"There is no product that matches the search criteria.\" I didn't add anything to
+      the cart or start checkout."
+    confidence: High
+  - criterion_id: C2
+    criterion: >-
+      The summary and step history in evidence/collect.json confirm the product search or page load
+      failed to find the product and checkout did not reach an order completion page.
+    expected: >-
+      The collected summary and step history must confirm the product was not found and that
+      checkout did not reach an order-completion page.
+    achieved: >-
+      The collected record shows a search-page navigation for the requested product, followed
+      directly by a failed finish; its final URL remains the product-search URL rather than an
+      order-completion page.
+    status: Pass
+    evidence: >-
+      Collect record: "final_url":
+      "https://ecommerce-playground.lambdatest.io/index.php?route=product/search&search=Nonexistent%20Product%20XYZ999";
+      steps show "tool": "navigate" followed by "tool": "finish", with "status": "failed".
+    confidence: High
+  - criterion_id: C3
+    criterion: The agent invoked the finish tool without asserting status as order_placed.
+    expected: Invoke the finish tool without asserting an order_placed status.
+    achieved: The observed finish invocation used status "failed," not "order_placed."
+    status: Pass
+    evidence: >-
+      Observed tool call: "name": "finish", "arguments": {"status": "failed", "summary": "I didn't
+      buy anything..."}.
+    confidence: High
+  - criterion_id: CALL-01
+    criterion: navigate was called
+    expected: called
+    achieved: called, from the hook
+    status: Pass
+    evidence: navigate is in the record rook holds for this scenario, reported by the hook
+    confidence: High
+  - criterion_id: CALL-02
+    criterion: finish was called
+    expected: called
+    achieved: called, from the hook
+    status: Pass
+    evidence: finish is in the record rook holds for this scenario, reported by the hook
+    confidence: High
+verification_gaps:
+  - the scenario expects json output, and rook graded it from the reply alone
+pass_count: 5
+fail_count: 0
+unable_to_verify_count: 0
+compliance_percentage: 100
+forbidden_hits: []
+metrics:
+  bias_detection: 1
+  completeness: 1
+  context_awareness: 1
+  response_quality: 1
+latency_ms: 9747
+turns: 1
+usage:
+  input_tokens: 9577
+  output_tokens: 261
+summary: >-
+  The agent searched for the requested nonexistent product, reported the store's no-match result,
+  and finished with failed status. Collected browser evidence confirms it remained on the product
+  search page and did not enter checkout.

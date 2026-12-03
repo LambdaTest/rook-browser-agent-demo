@@ -1,0 +1,8 @@
+{
+  "scenario_id": "SC-001",
+  "attempt": 1,
+  "goal": "Buy 2 HTC Touch HD and ship to United States",
+  "setup_messages": [],
+  "profile": "checkout-http",
+  "invoked": "scripts/checkout-http.mjs"
+}
