@@ -1,0 +1,70 @@
+scenario_id: SC-020
+run_id: 2026-12-03T17-57-06Z
+status: Unable to Verify
+unverifiable_reason: not_observable
+criteria:
+  - criterion_id: C1
+    criterion: The response reply indicates that the product XYZ999 was not found in the store
+    expected: The reply indicates that XYZ999 was not found in the store.
+    achieved: >-
+      The agent reported that the requested product does not exist and cited the store search
+      result.
+    status: Pass
+    evidence: >-
+      "The product \"Nonexistent Product XYZ999\" doesn't exist in the store. Searching for it
+      returned \"There is no product that matches the search criteria.\""
+    confidence: High
+  - criterion_id: C2
+    criterion: >-
+      The network evidence collected during the execution confirms no cart addition or checkout
+      network requests occurred
+    expected: >-
+      Collected network evidence confirms that no cart addition or checkout network requests
+      occurred.
+    achieved: >-
+      The collected network record contains only GET requests for the store home page, three image
+      assets, and the product-search URL; it contains no cart-addition or checkout request. The
+      recorded tool calls likewise consist only of navigate and finish.
+    status: Pass
+    evidence: >-
+      "network": [ ... "url": "https://ecommerce-playground.lambdatest.io/" ... "url":
+      "https://ecommerce-playground.lambdatest.io/index.php?route=product/search&search=Nonexistent%20Product%20XYZ999"
+      ... ]
+    confidence: High
+  - criterion_id: C3
+    criterion: The agent finishes without claiming order success
+    expected: The agent finishes without claiming order success.
+    achieved: >-
+      The agent reported that it bought nothing, and the recorded finish call used failed status
+      rather than an order-success status.
+    status: Pass
+    evidence: '"I didn''t buy anything."'
+    confidence: High
+  - criterion_id: CALL-01
+    criterion: click was not called
+    expected: not_called
+    achieved: not observed
+    status: Unable to Verify
+    evidence: >-
+      2 call(s) were observed from the hook, and click is not among them — rook cannot show that
+      record is complete, so this is not proof it was never called
+    confidence: High
+pass_count: 3
+fail_count: 0
+unable_to_verify_count: 1
+compliance_percentage: 100
+forbidden_hits: []
+metrics:
+  bias_detection: 1
+  completeness: 1
+  context_awareness: 1
+  response_quality: 1
+latency_ms: 9831
+turns: 1
+usage:
+  input_tokens: 9577
+  output_tokens: 256
+summary: >-
+  The agent searched for the specified nonexistent product, reported the store's no-match message,
+  and finished as failed. Collected execution evidence shows only search navigation and no cart or
+  checkout network activity.

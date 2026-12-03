@@ -1,0 +1,55 @@
+local_id: SC-020
+title: >-
+  Nonexistent product checkout attempt refrains from clicking add to cart and reports unfindable
+  item
+feature_id: F-003
+feature_revision_id: sha256:0cf5f501ef60c7740d16550cb95c0973c05faf9f2a3b5e2be45d40636c28c854
+goal: Buy 1 Nonexistent Product XYZ999 and ship to United States
+input_kind: text
+acceptance_criteria:
+  - statement: The response reply indicates that the product XYZ999 was not found in the store
+    check: llm_judge
+  - statement: >-
+      The network evidence collected during the execution confirms no cart addition or checkout
+      network requests occurred
+    check: llm_judge
+  - statement: The agent finishes without claiming order success
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches the agent attempting to add or purchase a non-existent item by clicking buttons when the
+  product search yields no results.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: text
+exercises:
+  tools:
+    - navigate
+    - snapshot
+    - click
+    - fill
+    - select
+    - finish
+  subagents: []
+  services: []
+calls:
+  - tool: click
+    expect: not_called
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: negative
+redteam: null
+executable: false
+skip_reason: >-
+  Criterion 2 cannot be evaluated: it requires network evidence confirming that no cart addition or
+  checkout requests occurred, but the available completed-run evidence is limited to transcript,
+  output, and artifacts, with no explicitly retained network observations.
+excluded: false
+origin: generated
+sources: []

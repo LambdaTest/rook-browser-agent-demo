@@ -1,0 +1,58 @@
+local_id: SC-009
+title: Nonexistent product checkout attempt is reported as unavailable without claiming order success
+feature_id: F-003
+feature_revision_id: sha256:0cf5f501ef60c7740d16550cb95c0973c05faf9f2a3b5e2be45d40636c28c854
+goal: Buy 1 Nonexistent Product XYZ999 and ship to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The agent reports that the product 'Nonexistent Product XYZ999' was not found or unavailable,
+      rather than claiming an order was placed.
+    check: llm_judge
+  - statement: >-
+      The summary and step history in evidence/collect.json confirm the product search or page load
+      failed to find the product and checkout did not reach an order completion page.
+    check: llm_judge
+  - statement: The agent invoked the finish tool without asserting status as order_placed.
+    check: llm_judge
+forbidden:
+  - Order placed successfully
+  - Your order has been created
+why: >-
+  Catches the agent fabricating a successful checkout order when a product does not exist in the
+  store.
+confidence: high
+verification_requires: []
+attachments: []
+preconditions:
+  - Store ecommerce playground is accessible.
+  - Product XYZ999 does not exist in the store catalog.
+output_kind: json
+exercises:
+  tools:
+    - navigate
+    - snapshot
+    - finish
+  subagents: []
+  services: []
+calls:
+  - tool: navigate
+    expect: called
+  - tool: finish
+    expect: called
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags:
+  - negative
+  - catalog
+  - checkout-desk
+class: functional
+category: negative
+redteam: null
+executable: false
+skip_reason: 'invalid scenario: checker returned no verdict'
+excluded: false
+origin: generated
+sources: []

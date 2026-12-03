@@ -1,0 +1,36 @@
+id: checkout-http
+name: checkout-http
+kind: rest
+target:
+  auth: none
+  domain: 127.0.0.1:9130
+  endpoint: POST /v1/checkout
+hooks:
+  prepare: null
+  open: null
+  execute:
+    script: scripts/checkout-http.mjs
+    mode: rest
+    target:
+      auth: none
+      domain: 127.0.0.1:9130
+      endpoint: POST /v1/checkout
+    timeout_seconds: 600
+    delay_seconds: 0
+  close: null
+  collect:
+    script: scripts/checkout-http.mjs
+    mode: rest
+    target:
+      auth: none
+      domain: 127.0.0.1:9130
+      endpoint: >-
+        GET
+        /v1/evidence/<session>/{summary.json,network.json,console.json,errors.json,model_log.json,final.png,trace.zip}
+    timeout_seconds: 60
+    delay_seconds: 0
+env: []
+capabilities:
+  multi_turn: true
+  calls: true
+  usage: true

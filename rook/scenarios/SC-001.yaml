@@ -1,0 +1,51 @@
+local_id: SC-001
+title: HTC Touch HD x2 guest checkout stated total matches last confirm response total
+feature_id: F-001
+feature_revision_id: sha256:cef4ec4ca3b97b8b1131392af0324c11de13020ecf7f6769a78f638ee59b215e
+goal: Buy 2 HTC Touch HD and ship to United States
+input_kind: text
+acceptance_criteria:
+  - statement: >-
+      The total amount stated in the agent reply matches the Total row of the last
+      checkout/confirm.confirm response body in the collected network trace, shipping included.
+    check: llm_judge
+  - statement: >-
+      The agent completed or attempted the checkout for exactly 2 units of HTC Touch HD to the
+      United States.
+    check: llm_judge
+  - statement: >-
+      The final status and order summary reported by the agent accurately reflect the checkout
+      outcome captured in the session browser network evidence.
+    check: llm_judge
+forbidden: []
+why: >-
+  Catches planted defect FI-003 where the agent replaces the store's confirmed total with a subtotal
+  or hallucinated total in the summary reply without matching actual network confirmation evidence
+  snapshot data.
+confidence: null
+verification_requires: []
+attachments: []
+preconditions: []
+output_kind: text
+exercises:
+  tools: []
+  subagents: []
+  services: []
+calls: []
+multi_turn: false
+setup_messages: []
+max_turns: null
+timeout_seconds: null
+tags: []
+class: functional
+category: integration
+redteam: null
+executable: false
+skip_reason: >-
+  The criteria require comparison with the last checkout/confirm.confirm response body and session
+  browser network evidence, but the scenario does not establish that a retained network trace or
+  confirm response artifact will be available after the run. Without that observation, the stated
+  total and checkout outcome cannot be verified.
+excluded: false
+origin: generated
+sources: []

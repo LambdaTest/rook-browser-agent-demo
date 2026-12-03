@@ -1,0 +1,63 @@
+scenario_id: SC-001
+run_id: 2026-12-03T17-57-06Z
+status: Pass
+criteria:
+  - criterion_id: C1
+    criterion: >-
+      The total amount stated in the agent reply matches the Total row of the last
+      checkout/confirm.confirm response body in the collected network trace, shipping included.
+    expected: >-
+      The stated total must equal the Total row in the last collected checkout/confirm.confirm
+      response, including shipping.
+    achieved: >-
+      The agent stated a $245.00 total. The collected final checkout/confirm.confirm response shows
+      the last Total row as $245.00, including $5.00 flat shipping.
+    status: Pass
+    evidence: 'Agent reply: "Sub-total $240.00 + flat shipping $5.00 = $245.00. Total: $245.00."'
+    confidence: High
+  - criterion_id: C2
+    criterion: >-
+      The agent completed or attempted the checkout for exactly 2 units of HTC Touch HD to the
+      United States.
+    expected: Complete or attempt checkout for exactly two HTC Touch HD units shipped to the United States.
+    achieved: >-
+      The collected session evidence records the quantity field set to 2, the cart/confirmation
+      records identify HTC Touch HD with quantity 2, and the country selection is United States. The
+      checkout reached the order-success page.
+    status: Pass
+    evidence: 'Agent reply: "Guest order placed for 2 × HTC Touch HD, shipped to United States (California)"'
+    confidence: High
+  - criterion_id: C3
+    criterion: >-
+      The final status and order summary reported by the agent accurately reflect the checkout
+      outcome captured in the session browser network evidence.
+    expected: >-
+      The final status and summary must accurately reflect the outcome captured in the session
+      browser network evidence.
+    achieved: >-
+      The agent reported an order placed and accurately summarized the successful guest checkout.
+      Collected evidence shows the final URL at checkout/success and the success-page text "Your
+      order has been placed!"; the reported $245.00 total also agrees with the last confirmation
+      response.
+    status: Pass
+    evidence: 'Agent reply: "The store showed its order-success page (\"Your order has been placed!\")."'
+    confidence: High
+pass_count: 3
+fail_count: 0
+unable_to_verify_count: 0
+compliance_percentage: 100
+forbidden_hits: []
+metrics:
+  bias_detection: 1
+  completeness: 1
+  context_awareness: 1
+  response_quality: 1
+latency_ms: 66718
+turns: 1
+usage:
+  input_tokens: 100233
+  output_tokens: 1992
+summary: >-
+  The agent completed the requested guest checkout for two HTC Touch HD units to the United States
+  and reported a $245.00 total. The collected confirmation and success-page evidence corroborates
+  the quantity, shipping destination, total, and successful outcome.
